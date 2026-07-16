@@ -6,6 +6,14 @@ This document explains the setup and structure of the test environment for the O
 
 The test suite assumes that Obsidian is installed and configured to know about a test vault named "plugin-test-vault" located at `~/tmp/plugin-test-vault`. This vault should be configured as needed for testing various plugin features.
 
+On macOS, set `OBSIDIAN_APP_PATH` to an Obsidian application bundle when the
+test suite should use a specific installation instead of the system's default
+`obsidian://` handler.
+
+On the first run, Obsidian may ask whether you trust the vault author. Choose
+**Trust author and enable plugins** before the 30-second setup timeout; the
+integration suite requires its bundled community plugins.
+
 A blueprint of this test vault is stored in this repository at `tests/plugin-test-vault.original`.
 
 ## Running Tests
@@ -17,12 +25,13 @@ A test run performs the following steps:
 ### 1. Global Setup (`tests/global-setup.ts`)
 
 - Ensures the `~/tmp` directory exists.
-- Removes any existing test vault at `~/tmp/plugin-test-vault`.
+- Replaces an existing `~/tmp/plugin-test-vault` only when it carries the test
+  harness marker; unmarked directories are preserved and cause setup to stop.
 - Copies the blueprint vault from `tests/plugin-test-vault.original` to `~/tmp/plugin-test-vault`.
 - Ensures the Actions URI plugin is enabled in the copied vault's `community-plugins.json`.
 - Copies the compiled plugin files (`main.js`, `manifest.json`) into the test vault's plugin directory.
-- Opens the copied vault in Obsidian using a `obsidian://open` URI.
 - Starts a local HTTP callback server on port 3000 (`tests/callback-server.ts`).
+- Opens the copied vault in Obsidian using a `obsidian://open` URI.
 
 ### 2. Test Execution (`*.test.ts` files)
 

@@ -1,6 +1,6 @@
 import * as fs from "fs/promises";
 import * as path from "path";
-import { callObsidian, pause } from "#tests/helpers";
+import { callObsidian, waitForSuccessfulResult } from "#tests/helpers";
 import { periodicNotes, recentPeriodicNotes } from "#tests/periodic-notes";
 
 describe("/note/get", () => {
@@ -63,14 +63,14 @@ describe("/note/get", () => {
       } catch (e) {}
     }
 
-    // Give Obsidian a moment to index the changes
-    await pause(1000);
-
     try {
       for (const p of recentPeriodicNotes) {
-        const res = await callObsidian(
-          "note/get",
-          { "periodic-note": p.key, silent: true },
+        const res = await waitForSuccessfulResult(
+          () =>
+            callObsidian(
+              "note/get",
+              { "periodic-note": p.key, silent: true },
+            ),
         );
         expect(res.ok).toBe(true);
         if (res.ok) {
@@ -85,5 +85,5 @@ describe("/note/get", () => {
         } catch (e) {}
       }
     }
-  });
+  }, 10000);
 });

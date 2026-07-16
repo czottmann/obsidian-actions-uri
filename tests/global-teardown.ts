@@ -1,37 +1,54 @@
-import * as fs from "fs/promises";
-import { asyncExec, pause } from "./helpers";
+import { closeTestVaultInObsidian } from "./helpers";
+import { removeMarkedTestVault } from "./test-vault";
 
 /**
  * Tears down (removes) the specified test vault directory.
  */
 export default async function globalTeardown() {
   console.log("\nTearing down test vault…");
+  const errors: unknown[] = [];
 
-  await asyncExec(
-    `open "obsidian://actions-uri/vault/close?vault=${global.testVault.name}"`,
-  );
-  console.log("- Signalled Obsidian to close the vault…");
-  // Wait for a moment to ensure the vault is closed, including all open files
-  await pause(500);
+  try {
+    await closeTestVaultInObsidian(global.testVault.name);
+    console.log("- Signalled Obsidian to close the vault…");
+  } catch (error) {
+    errors.push(error);
+  }
 
   // Close the console log watcher
   if (global.testVault.logWatcher) {
-    await global.testVault.logWatcher.close();
-    console.log("- Quit the console log watcher");
+    try {
+      await global.testVault.logWatcher.close();
+      console.log("- Quit the console log watcher");
+    } catch (error) {
+      errors.push(error);
+    }
   }
 
   if (global.testVault.path) {
     // We don't remove the parent directory anymore, only the vault itself
-    await fs.rm(global.testVault.path, { recursive: true, force: true });
-    console.log(`- Removed temp vault at ${global.testVault.path}`);
+    try {
+      await removeMarkedTestVault(global.testVault.path);
+      console.log(`- Removed temp vault at ${global.testVault.path}`);
+    } catch (error) {
+      errors.push(error);
+    }
   } else {
     console.warn("- No vault path found in `global.testVault.path`!");
   }
 
   if (global.httpServer) {
-    await global.httpServer.stop();
-    console.log("- Stopped HTTP callback server");
+    try {
+      await global.httpServer.stop();
+      console.log("- Stopped HTTP callback server");
+    } catch (error) {
+      errors.push(error);
+    }
   } else {
     console.warn("- No HTTP server instance found!");
+  }
+
+  if (errors.length > 0) {
+    throw errors[0];
   }
 }

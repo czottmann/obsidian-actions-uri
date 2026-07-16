@@ -4,14 +4,14 @@ import { FSWatcher } from "chokidar";
 type TestVaultConfig = {
   logPath: string;
   logRows: string[];
-  logWatcher: FSWatcher;
+  logWatcher?: FSWatcher;
   name: string;
   path: string;
 };
 
 // Declare global variable
 declare global {
-  var httpServer: CallbackServer;
+  var httpServer: CallbackServer | undefined;
   var testVault: TestVaultConfig;
 }
 
