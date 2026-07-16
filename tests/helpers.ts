@@ -1,20 +1,24 @@
-import { exec } from "child_process";
+import { exec, execFile } from "child_process";
 import { randomUUID } from "crypto";
 import { platform } from "os";
 import { promisify } from "util";
 import { LogEntry, Result } from "./types";
 
 export const asyncExec = promisify(exec);
+const asyncExecFile = promisify(execFile);
 
-export function sendUri(uri: string): Promise<void> {
+export async function sendUri(uri: string): Promise<void> {
   let command: string;
   const osType = platform();
 
   switch (osType) {
     // macOS
-    case "darwin":
-      command = `open "${uri}"`;
-      break;
+    case "darwin": {
+      const appPath = process.env.OBSIDIAN_APP_PATH;
+      const args = appPath ? ["-a", appPath, uri] : [uri];
+      await asyncExecFile("open", args);
+      return;
+    }
 
     // Windows
     case "win32":
@@ -27,15 +31,22 @@ export function sendUri(uri: string): Promise<void> {
       break;
 
     default:
-      return Promise.reject(new Error(`Unsupported OS: ${osType}`));
+      throw new Error(`Unsupported OS: ${osType}`);
   }
 
-  return new Promise((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
     exec(
       command,
       (error) => error ? reject(error) : resolve(),
     );
   });
+}
+
+export async function closeTestVaultInObsidian(vaultName: string) {
+  const uri = new URL("obsidian://actions-uri/vault/close");
+  uri.searchParams.set("vault", vaultName);
+  await sendUri(uri.toString());
+  await pause(500);
 }
 
 /** A simple wait-for-n-ms function. */
@@ -46,6 +57,21 @@ export async function pause(milliseconds: number): Promise<void> {
       milliseconds,
     );
   });
+}
+
+export async function waitForSuccessfulResult<T = any, E = any>(
+  operation: () => Promise<Result<T, E>>,
+  timeout = 5000,
+): Promise<Result<T, E>> {
+  const timeoutAt = Date.now() + timeout;
+  let result = await operation();
+
+  while (!result.ok && Date.now() < timeoutAt) {
+    await pause(250);
+    result = await operation();
+  }
+
+  return result;
 }
 
 /**
@@ -146,6 +172,9 @@ function constructObsidianURI(
   // Generate a unique identifier for the callback so it's easier to track
   const uuid = randomUUID();
   const cbServer = global.httpServer;
+  if (!cbServer) {
+    throw new Error("HTTP callback server is not initialized");
+  }
   const url = new URL(`obsidian://actions-uri/${path}`);
 
   // Allow for custom x-success parameter, even if rarely used

@@ -3,7 +3,13 @@ import * as path from "path";
 import * as os from "os";
 import chokidar from "chokidar";
 import { CallbackServer } from "./callback-server";
-import { asyncExec, pause } from "./helpers";
+import {
+  callObsidian,
+  closeTestVaultInObsidian,
+  pause,
+  sendUri,
+} from "./helpers";
+import { markTestVault, removeMarkedTestVault } from "./test-vault";
 import { id as pluginID } from "../manifest.json";
 
 /**
@@ -27,8 +33,8 @@ const testVaultName = "plugin-test-vault";
  * 3. Copies a blueprint vault to the test location.
  * 4. Ensures the plugin is enabled in the vault's `community-plugins.json`.
  * 5. Copies the compiled plugin files into the vault's plugin directory.
- * 6. Opens the copied vault in Obsidian.
- * 7. Starts the global callback server.
+ * 6. Starts the global callback server.
+ * 7. Opens the copied vault in Obsidian.
  */
 export default async function globalSetup() {
   console.log("\nSetting up test vault…");
@@ -39,42 +45,58 @@ export default async function globalSetup() {
   const obsidianDir = path.join(testVaultPath, ".obsidian");
   const pluginDir = path.join(obsidianDir, "plugins", pluginID);
 
-  // Ensure the parent directory for the test vault exists
-  console.log("- Creating temp vault…");
-  await createTestVault(testVaultDir, testVaultPath, blueprintVaultPath);
-
-  // Ensure the plugin is in the community-plugins.json and compiled files are copied
-  console.log(`- Ensuring ${pluginID} plugin is enabled…`);
-  await ensureTestPluginIsEnabled(pluginDir, obsidianDir);
-
-  console.log("- Copying new plugin build into test vault…");
-  copyNewPluginBuildIntoTestVault(pluginDir);
-
-  console.log(`- Opening test vault in Obsidian…`);
-  await openTestVaultInObsidian();
-
-  console.log(`- Starting the global callback server…`);
-  const httpServer = await startHTTPServer();
-
-  console.log("- Finding NDJSON console log file and setting up watcher…");
-  const consoleLogFile = await locateLogstravaganzaLogFile(testVaultPath);
-
-  console.log(`- Watching ${consoleLogFile} for new log entries…`);
-  const { logPath, logWatcher } = await startLogFileWatcher(
-    testVaultPath,
-    consoleLogFile,
-  );
-
-  global.httpServer = httpServer;
+  global.httpServer = undefined;
   global.testVault = {
-    logPath,
+    logPath: "",
     logRows: [],
-    logWatcher,
     name: testVaultName,
     path: testVaultPath,
   };
+  let vaultOpened = false;
 
-  console.log("Test vault set up!\n");
+  try {
+    // Ensure the parent directory for the test vault exists
+    console.log("- Creating temp vault…");
+    await createTestVault(testVaultDir, testVaultPath, blueprintVaultPath);
+
+    // Ensure the plugin is in the community-plugins.json and compiled files are copied
+    console.log(`- Ensuring ${pluginID} plugin is enabled…`);
+    await ensureTestPluginIsEnabled(pluginDir, obsidianDir);
+
+    console.log("- Copying new plugin build into test vault…");
+    await copyNewPluginBuildIntoTestVault(pluginDir);
+
+    console.log(`- Starting the global callback server…`);
+    global.httpServer = await startHTTPServer();
+
+    console.log(`- Opening test vault in Obsidian…`);
+    await openTestVaultInObsidian();
+    vaultOpened = true;
+
+    console.log("- Finding NDJSON console log file and setting up watcher…");
+    const consoleLogFile = await locateLogstravaganzaLogFile(testVaultPath);
+
+    console.log(`- Watching ${consoleLogFile} for new log entries…`);
+    const { logPath, logWatcher } = await startLogFileWatcher(
+      testVaultPath,
+      consoleLogFile,
+    );
+    global.testVault.logPath = logPath;
+    global.testVault.logWatcher = logWatcher;
+
+    console.log("- Waiting for the Actions URI handler…");
+    await waitForActionsUriHandler();
+
+    console.log("Test vault set up!\n");
+  } catch (error) {
+    if (vaultOpened) {
+      await closeTestVaultInObsidian(testVaultName).catch(console.error);
+    }
+    await global.testVault.logWatcher?.close().catch(console.error);
+    await global.httpServer?.stop().catch(console.error);
+    await removeMarkedTestVault(testVaultPath).catch(console.error);
+    throw error;
+  }
 }
 
 async function startLogFileWatcher(
@@ -121,14 +143,40 @@ async function startLogFileWatcher(
 async function locateLogstravaganzaLogFile(
   testVaultPath: string,
 ): Promise<string> {
-  const vaultFiles = await fs.readdir(testVaultPath);
-  const consoleLogFile = vaultFiles.find((file) => file.endsWith(".ndjson"));
+  const timeoutAt = Date.now() + 30_000;
 
-  if (!consoleLogFile) {
-    throw new Error(`No NDJSON file found in test vault at ${testVaultPath}`);
+  while (Date.now() < timeoutAt) {
+    const vaultFiles = await fs.readdir(testVaultPath);
+    const consoleLogFile = vaultFiles.find((file) => file.endsWith(".ndjson"));
+
+    if (consoleLogFile) {
+      return consoleLogFile;
+    }
+
+    await pause(250);
   }
 
-  return consoleLogFile;
+  throw new Error(`No NDJSON file found in test vault at ${testVaultPath}`);
+}
+
+async function waitForActionsUriHandler() {
+  const timeoutAt = Date.now() + 30_000;
+
+  while (Date.now() < timeoutAt) {
+    const result = await callObsidian(
+      "note/get",
+      { file: "note/get/note-1.md", silent: true },
+      3000,
+    );
+
+    if (result.ok) {
+      return;
+    }
+
+    await pause(250);
+  }
+
+  throw new Error("Actions URI handler did not become ready");
 }
 
 async function startHTTPServer() {
@@ -141,7 +189,9 @@ async function startHTTPServer() {
  * Open the vault in Obsidian and give it a moment to load.
  */
 async function openTestVaultInObsidian() {
-  await asyncExec(`open "obsidian://open?vault=${testVaultName}"`);
+  const uri = new URL("obsidian://open");
+  uri.searchParams.set("vault", testVaultName);
+  await sendUri(uri.toString());
   await pause(2000);
 }
 
@@ -149,15 +199,16 @@ async function openTestVaultInObsidian() {
  * Copy the compiled plugin files from the project root to the vault's plugin
  * directory.
  */
-function copyNewPluginBuildIntoTestVault(pluginDir: string) {
-  ["main.js", "manifest.json"]
-    .forEach(async (file) => {
+async function copyNewPluginBuildIntoTestVault(pluginDir: string) {
+  await Promise.all(
+    ["main.js", "manifest.json"].map(async (file) => {
       try {
         await fs.copyFile(file, path.join(pluginDir, file));
       } catch (e) {
         throw new Error(`Failed to copy ${file}: ${e}`);
       }
-    });
+    }),
+  );
 }
 
 async function ensureTestPluginIsEnabled(
@@ -188,14 +239,15 @@ async function createTestVault(
   blueprintVaultPath: string,
 ) {
   await fs.mkdir(testVaultDir, { recursive: true });
+  await removeMarkedTestVault(testVaultPath);
 
-  // Remove existing test vault if it exists
   try {
+    await fs.cp(blueprintVaultPath, testVaultPath, { recursive: true });
+    await markTestVault(testVaultPath);
+  } catch (error) {
+    // The destination was absent after removeMarkedTestVault returned, so any
+    // partial directory here belongs to this setup attempt.
     await fs.rm(testVaultPath, { recursive: true, force: true });
-  } catch (e) {
-    // Ignore if it doesn't exist
+    throw error;
   }
-
-  // Copy the blueprint vault
-  await fs.cp(blueprintVaultPath, testVaultPath, { recursive: true });
 }
