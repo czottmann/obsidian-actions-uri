@@ -17,19 +17,6 @@ import {
 import { ErrorCode, failure, success } from "src/utils/results-handling";
 import { helloRoute } from "src/utils/routing";
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment,
-   @typescript-eslint/no-unsafe-member-access,
-   @typescript-eslint/no-unsafe-call,
-   @typescript-eslint/no-unsafe-return,
-   @typescript-eslint/no-unsafe-argument --
-   obsidian-dataview's published .d.ts files use non-relative internal module
-   specifiers (e.g. "data-model/value", "api/result") that don't resolve under
-   this project's tsconfig, so the type-checker degrades DataviewApi/Literal and
-   the query-result types to unresolved/`any`. skipLibCheck hides this from the
-   build. The values we touch are typed as far as the upstream types allow
-   (Literal, DataviewQueryData); the residual no-unsafe findings are unavoidable
-   until the dataview types resolve cleanly. */
-
 // SCHEMATA ----------------------------------------
 
 const readParams = incomingBaseParams.extend({
@@ -133,13 +120,11 @@ async function executeDataviewQuery(
   //       "something 3"
   //     ]
   if (queryResult.type === "list") {
-    const normalized = queryResult.values
-      .map((v: Literal) => Array.isArray(v) ? v : [v]);
-    // Mapping an array through dqlValuesMapper yields an array (one entry per
-    // row); join each row into a string.
-    const mapped = dqlValuesMapper(dataview, normalized) as DataviewQueryData[];
     return success({
-      data: mapped.map((v) => Array.isArray(v) ? v.join(", ") : v),
+      data: queryResult.values.map((value) => {
+        const row = dqlValuesMapper(dataview, value);
+        return Array.isArray(row) ? row.join(", ") : row;
+      }),
     });
   }
 

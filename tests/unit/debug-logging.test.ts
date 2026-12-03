@@ -9,7 +9,7 @@ afterEach(() => jest.restoreAllMocks());
 test("console output follows the current debug setting", () => {
   const plugin = { settings: { debugMode: false } };
   self(plugin as any);
-  const log = jest.spyOn(console, "log").mockImplementation(() => {});
+  const log = jest.spyOn(console, "debug").mockImplementation(() => {});
   const error = jest.spyOn(console, "error").mockImplementation(() => {});
 
   logToConsole("activity");

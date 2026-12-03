@@ -1,3 +1,5 @@
+import type { AnyParams } from "src/routes";
+
 /**
  * A handler function is a function that is responsible for dealing with a
  * particular route. It takes a payload (i.e. the parameters from the incoming
@@ -7,10 +9,10 @@
  *
  * @returns A handler result object
  */
-export type HandlerFunction = (
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- universal dispatch signature; each concrete handler declares its own validated param type and is assigned here bivariantly
-  incomingParams: any,
-) => Promise<AnyHandlerResult>;
+// Each route validates its own parameter type before calling the handler.
+export type HandlerFunction = {
+  handle(incomingParams: AnyParams): Promise<AnyHandlerResult>;
+}["handle"];
 
 type HandlerResult = {
   isSuccess: boolean;
@@ -61,6 +63,8 @@ export type HandlerFilePathSuccess = Readonly<
     };
   }
 >;
+
+import type { AnyParams } from "src/routes";
 
 /**
  * A Dataview query result, stringified by `dqlValuesMapper`: scalar values

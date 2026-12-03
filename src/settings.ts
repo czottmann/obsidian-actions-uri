@@ -47,7 +47,7 @@ export class SettingsTab extends PluginSettingTab {
           // Sponsoring
           const afoURL =
             "https://actions.work/actions-for-obsidian?ref=plugin-actions-uri";
-          const banner = setting.settingEl.createEl("div", {
+          const banner = setting.settingEl.createDiv({
             attr: {
               style: `
                 border-radius: 0.5rem;
@@ -73,7 +73,7 @@ export class SettingsTab extends PluginSettingTab {
             },
           });
 
-          const blurb = banner.createEl("span");
+          const blurb = banner.createSpan();
           blurb.appendText("Actions URI is brought to you by ");
           blurb.createEl("a", { href: afoURL })
             .createEl("strong", { text: "Actions for Obsidian" });

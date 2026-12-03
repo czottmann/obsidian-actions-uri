@@ -23,8 +23,7 @@ export function showBrandedNotice(msg: string) {
  */
 export function logToConsole(...data: unknown[]) {
   if (!self().settings.debugMode) return;
-  // eslint-disable-next-line obsidianmd/rule-custom-message -- branded logger gated by the Debug mode setting
-  console.log("[Actions URI]", ...data);
+  console.debug("[Actions URI]", ...data);
 }
 
 /**

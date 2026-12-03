@@ -28,17 +28,17 @@ export function failure(
   return { isSuccess: false, errorCode, errorMessage };
 }
 
-/* eslint-disable @typescript-eslint/no-duplicate-enum-values -- distinct error
-   conditions intentionally map to the same status code (424, 400, 500). */
-export enum ErrorCode {
-  notFound = 404,
-  pluginUnavailable = 424,
-  featureUnavailable = 424,
-  unableToCreateNote = 400,
-  unableToWrite = 400,
-  invalidInput = 406,
-  noteAlreadyExists = 409,
-  handlerError = 500,
-  unknownError = 500,
-}
-/* eslint-enable @typescript-eslint/no-duplicate-enum-values */
+// Distinct error conditions can share a status code.
+export const ErrorCode = {
+  notFound: 404,
+  pluginUnavailable: 424,
+  featureUnavailable: 424,
+  unableToCreateNote: 400,
+  unableToWrite: 400,
+  invalidInput: 406,
+  noteAlreadyExists: 409,
+  handlerError: 500,
+  unknownError: 500,
+} as const;
+
+type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
