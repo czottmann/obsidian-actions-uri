@@ -1,5 +1,34 @@
 # Release history
 
+## 1.10.0
+
+Actions URI now requires Obsidian 1.13.0 or later. If you use an older version of Obsidian, update it before installing Actions URI 1.10.0. ([#133](https://github.com/czottmann/obsidian-actions-uri/issues/133))
+
+### New stuff
+
+- Enable **Debug mode** in the Actions URI settings to log plugin activity and errors to the developer console. This setting is off by default. ([#131](https://github.com/czottmann/obsidian-actions-uri/issues/131))
+
+### No longer broken
+
+- [`/file/get-active`](https://zottmann.dev/obsidian-actions-uri/routes/file/#fileget-active) returns a 404 error when the active file is outside the vault. ([#133](https://github.com/czottmann/obsidian-actions-uri/issues/133))
+
+### Development
+
+- Updated the Obsidian API dependency to 1.13 and added unit tests for API compatibility and debug logging.
+
+
+## 1.9.0, 2026-05-29
+
+### No longer broken
+
+- URI calls work again on Obsidian 1.13. Obsidian stopped passing `vault` to the plugin, so Actions URI removed it from its list of required parameters. ([#111](https://github.com/czottmann/obsidian-actions-uri/issues/111))
+
+### Development
+
+- Switched the build and release workflow from Yarn to pnpm.
+- Updated the ESLint configuration to use `eslint-plugin-obsidianmd`, added a `lint` script, and tightened types across routes and shared utilities.
+
+
 ## 1.8.4, 2025-11-18
 
 Chore release, updating dependencies.
