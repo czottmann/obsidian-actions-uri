@@ -1,5 +1,4 @@
 import { ObsidianProtocolData, requestUrl, TAbstractFile } from "obsidian";
-import { excludeKeys } from "filter-obj";
 import { XCALLBACK_RESULT_PREFIX } from "src/constants";
 import { AnyParams } from "src/routes";
 import {
@@ -43,12 +42,11 @@ export function sendUrlCallback(
   }
 
   const returnParams: Record<string, unknown> = params["debug-mode"]
-    ? excludeKeys(params as Record<string, unknown>, [
-      "debug-mode",
-      "x-success",
-      "x-error",
-      "_computed",
-    ])
+    ? Object.fromEntries(
+      Object.entries(params).filter(([key]) =>
+        !["debug-mode", "x-success", "x-error", "_computed"].includes(key)
+      ),
+    )
     : {};
   addObjectToUrlSearchParams(returnParams, url, "input");
 
