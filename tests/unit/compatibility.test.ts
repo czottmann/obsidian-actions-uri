@@ -18,7 +18,8 @@ const activeHandler = routePath["/file"].find(r => r.path === "/get-active")!.ha
 async function getActive(file: object | null, registered: object | null) {
   const plugin = { app: {
     workspace: { getActiveFile: () => file },
-    vault: { getAbstractFileByPath: () => registered },
+    // Current Obsidian also resolves cached external files by path.
+    vault: { getAbstractFileByPath: () => file, getFiles: () => registered ? [registered] : [] },
   } };
   return activeHandler.call(plugin as any, {} as any);
 }
