@@ -23,7 +23,7 @@ Bug reports and feature requests are welcome, feel free to [open an issue](https
 
 ## Installation
 
-1. Search for "Actions URI" in Obsidian's community plugins browser. ([This link should bring it up.](https://obsidian.md/plugins?id=zottmann))
+1. Search for "Actions URI" in Obsidian's community plugins browser. ([This link should bring it up.](https://community.obsidian.md/search?q=zottmann))
 2. Install it.
 3. Enable the plugin in your Obsidian settings under "Community plugins".
 
