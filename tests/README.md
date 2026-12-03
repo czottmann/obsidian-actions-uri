@@ -4,7 +4,7 @@ This document explains the setup and structure of the test environment for the O
 
 ## Prerequisites / Assumptions for Testing
 
-The test suite requires Obsidian and a registered test vault at `.context/plugin-test-vault`.
+The test suite requires Obsidian and a registered test vault at `~/tmp/plugin-test-vault`.
 
 The setup creates this folder from the blueprint. Before the first integration run, open the folder as a vault in Obsidian, enable the bundled community plugins, and close the vault. Each run replaces and later removes this disposable folder. Do not store other files in it.
 
@@ -26,9 +26,9 @@ A test run performs the following steps:
 
 ### 1. Global Setup (`tests/global-setup.ts`)
 
-- Ensures the workspace `.context` directory exists.
-- Removes any existing test vault at `.context/plugin-test-vault`.
-- Copies the blueprint vault from `tests/plugin-test-vault.original` to `.context/plugin-test-vault`.
+- Ensures the `~/tmp` directory exists.
+- Removes any existing test vault at `~/tmp/plugin-test-vault`.
+- Copies the blueprint vault from `tests/plugin-test-vault.original` to `~/tmp/plugin-test-vault`.
 - Ensures the Actions URI plugin is enabled in the copied vault's `community-plugins.json`.
 - Copies the compiled plugin files (`main.js`, `manifest.json`) into the test vault's plugin directory.
 - Opens the copied vault in Obsidian using a `obsidian://open` URI.
@@ -43,7 +43,7 @@ A test run performs the following steps:
 ### 3. Global Teardown (`tests/global-teardown.ts`)
 
 - Signals Obsidian to close the test vault using a `obsidian://actions-uri/vault/close` URI.
-- Removes the temporary test vault directory at `.context/plugin-test-vault`.
+- Removes the temporary test vault directory at `~/tmp/plugin-test-vault`.
 - Stops the local HTTP callback server.
 
 **Important:** The original vault at `tests/plugin-test-vault.original` is **not** modified by the tests.

@@ -1,9 +1,10 @@
 import * as path from "path";
+import * as os from "os";
 import { getTestEnvironment } from "../test-environment";
 
-test("keeps the vault inside the workspace and selects the Geordi port", () => {
+test("keeps the preconfigured vault path and selects the Geordi port", () => {
   const config = getTestEnvironment({ GEORDI_PORT: "20080" });
-  expect(config.vaultPath).toBe(path.resolve(__dirname, "../../.context/plugin-test-vault"));
+  expect(config.vaultPath).toBe(path.join(os.homedir(), "tmp", "plugin-test-vault"));
   expect(config.vaultName).toBe("plugin-test-vault");
   expect(config.port).toBe(20080);
 });
