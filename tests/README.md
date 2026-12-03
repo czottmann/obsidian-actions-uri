@@ -6,7 +6,7 @@ This document explains the setup and structure of the test environment for the O
 
 The test suite requires Obsidian and a registered test vault at `~/tmp/plugin-test-vault`.
 
-The setup creates this folder from the blueprint. Before the first integration run, open the folder as a vault in Obsidian, enable the bundled community plugins, and close the vault. Each run replaces and later removes this disposable folder. Do not store other files in it.
+The setup creates this folder from the blueprint. Before the first integration run, open the folder as a vault in Obsidian, enable the bundled community plugins, and close the vault. Each run replaces the contents of this disposable folder. The folder itself stays in place so Obsidian retains its registration. Do not store other files in it.
 
 The callback server binds to `127.0.0.1` on `GEORDI_PORT`. Geordi supplies this port. Outside Geordi, set `GEORDI_PORT` to an available port before running the tests.
 
@@ -27,7 +27,7 @@ A test run performs the following steps:
 ### 1. Global Setup (`tests/global-setup.ts`)
 
 - Ensures the `~/tmp` directory exists.
-- Removes any existing test vault at `~/tmp/plugin-test-vault`.
+- Clears the test vault contents at `~/tmp/plugin-test-vault`.
 - Copies the blueprint vault from `tests/plugin-test-vault.original` to `~/tmp/plugin-test-vault`.
 - Ensures the Actions URI plugin is enabled in the copied vault's `community-plugins.json`.
 - Copies the compiled plugin files (`main.js`, `manifest.json`) into the test vault's plugin directory.
@@ -43,7 +43,7 @@ A test run performs the following steps:
 ### 3. Global Teardown (`tests/global-teardown.ts`)
 
 - Signals Obsidian to close the test vault using a `obsidian://actions-uri/vault/close` URI.
-- Removes the temporary test vault directory at `~/tmp/plugin-test-vault`.
+- Clears the test vault contents at `~/tmp/plugin-test-vault` but retains the registered directory.
 - Stops the local HTTP callback server.
 
 **Important:** The original vault at `tests/plugin-test-vault.original` is **not** modified by the tests.

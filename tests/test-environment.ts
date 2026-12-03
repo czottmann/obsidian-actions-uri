@@ -1,3 +1,4 @@
+import * as fs from "fs/promises";
 import * as path from "path";
 import * as os from "os";
 
@@ -13,4 +14,13 @@ export function getTestEnvironment(env: NodeJS.ProcessEnv = process.env) {
     vaultPath: path.join(os.homedir(), "tmp", vaultName),
     blueprintPath: path.join(__dirname, "plugin-test-vault.original"),
   };
+}
+
+/** Keep the registered vault directory present, including between test runs. */
+export async function clearTestVault(vaultPath: string): Promise<void> {
+  await fs.mkdir(vaultPath, { recursive: true });
+  const entries = await fs.readdir(vaultPath);
+  await Promise.all(entries.map(entry =>
+    fs.rm(path.join(vaultPath, entry), { recursive: true, force: true })
+  ));
 }

@@ -1,6 +1,6 @@
 import * as fs from "fs/promises";
 import * as path from "path";
-import { getTestEnvironment } from "./test-environment";
+import { clearTestVault, getTestEnvironment } from "./test-environment";
 import chokidar from "chokidar";
 import { CallbackServer } from "./callback-server";
 import { asyncExec, pause } from "./helpers";
@@ -11,7 +11,7 @@ import { id as pluginID } from "../manifest.json";
  *
  * This function performs the following steps:
  * 1. Ensures the parent directory for the test vault exists.
- * 2. Removes any existing test vault at the target location.
+ * 2. Clears the test vault while retaining its registered directory.
  * 3. Copies a blueprint vault to the test location.
  * 4. Ensures the plugin is enabled in the vault's `community-plugins.json`.
  * 5. Copies the compiled plugin files into the vault's plugin directory.
@@ -175,12 +175,7 @@ async function createTestVault(
 ) {
   await fs.mkdir(testVaultDir, { recursive: true });
 
-  // Remove existing test vault if it exists
-  try {
-    await fs.rm(testVaultPath, { recursive: true, force: true });
-  } catch (e) {
-    // Ignore if it doesn't exist
-  }
+  await clearTestVault(testVaultPath);
 
   // Copy the blueprint vault
   await fs.cp(blueprintVaultPath, testVaultPath, { recursive: true });
