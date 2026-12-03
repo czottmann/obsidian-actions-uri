@@ -29,7 +29,7 @@ const createParams = incomingBaseParams.extend({
   folder: zodSanitizedFolderPath,
 });
 
-const deleteParams = incomingBaseParams.extend({
+const trashParams = incomingBaseParams.extend({
   folder: zodExistingFolderPath,
 });
 
@@ -42,13 +42,13 @@ const renameParams = incomingBaseParams.extend({
 
 type ListParams = z.infer<typeof listParams>;
 type CreateParams = z.infer<typeof createParams>;
-type DeleteParams = z.infer<typeof deleteParams>;
+type TrashParams = z.infer<typeof trashParams>;
 type RenameParams = z.infer<typeof renameParams>;
 
 export type AnyLocalParams =
   | ListParams
   | CreateParams
-  | DeleteParams;
+  | TrashParams;
 
 // ROUTES ----------------------------------------
 
@@ -58,8 +58,8 @@ export const routePath: RoutePath = {
     { path: "/list", schema: listParams, handler: handleList },
     { path: "/create", schema: createParams, handler: handleCreate },
     { path: "/rename", schema: renameParams, handler: handleRename },
-    { path: "/delete", schema: deleteParams, handler: handleDelete },
-    { path: "/trash", schema: deleteParams, handler: handleDelete },
+    { path: "/trash", schema: trashParams, handler: handleTrash },
+    { path: "/delete", schema: trashParams, handler: handleTrash },
   ],
 };
 
@@ -91,8 +91,8 @@ async function handleRename(
   return res.isSuccess ? success({ message: res.result }, folder.path) : res;
 }
 
-async function handleDelete(
-  params: DeleteParams,
+async function handleTrash(
+  params: TrashParams,
 ): Promise<HandlerTextSuccess | HandlerFailure> {
   const { folder } = params;
   const res = await removeFilepath(folder.path);

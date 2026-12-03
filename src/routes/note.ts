@@ -160,7 +160,7 @@ const searchAndReplaceParams = incomingBaseParams
   })
   .transform(resolveNoteTargetingStrict);
 
-const deleteParams = incomingBaseParams
+const trashParams = incomingBaseParams
   .merge(noteTargetingParams)
   .transform(resolveNoteTargetingStrict);
 
@@ -183,7 +183,7 @@ type AppendParams = Prettify<z.infer<typeof appendParams>>;
 type PrependParams = Prettify<z.infer<typeof prependParams>>;
 type TouchParams = Prettify<z.infer<typeof touchParams>>;
 type SearchAndReplaceParams = Prettify<z.infer<typeof searchAndReplaceParams>>;
-type DeleteParams = Prettify<z.infer<typeof deleteParams>>;
+type TrashParams = Prettify<z.infer<typeof trashParams>>;
 type RenameParams = Prettify<z.infer<typeof renameParams>>;
 
 export type AnyLocalParams =
@@ -197,7 +197,7 @@ export type AnyLocalParams =
   | PrependParams
   | TouchParams
   | SearchAndReplaceParams
-  | DeleteParams
+  | TrashParams
   | RenameParams;
 
 // ROUTES ----------------------------------------
@@ -222,8 +222,8 @@ export const routePath: RoutePath = {
     { path: "/append", schema: appendParams, handler: handleAppend },
     { path: "/prepend", schema: prependParams, handler: handlePrepend },
     { path: "/touch", schema: touchParams, handler: handleTouch },
-    { path: "/delete", schema: deleteParams, handler: handleDelete },
-    { path: "/trash", schema: deleteParams, handler: handleDelete },
+    { path: "/trash", schema: trashParams, handler: handleTrash },
+    { path: "/delete", schema: trashParams, handler: handleTrash },
     { path: "/rename", schema: renameParams, handler: handleRename },
     {
       path: "/search-string-and-replace",
@@ -602,8 +602,8 @@ async function handleSearchRegexAndReplace(
   return success({ message: res.result }, inputPath);
 }
 
-async function handleDelete(
-  params: DeleteParams,
+async function handleTrash(
+  params: TrashParams,
 ): Promise<HandlerTextSuccess | HandlerFailure> {
   const { _resolved: { inputPath } } = params;
 

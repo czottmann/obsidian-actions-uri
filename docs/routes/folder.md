@@ -125,8 +125,10 @@ On failure:
 &nbsp;
 
 
-## `/folder/delete`
-Removes a folder and its contents from the vault. Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
+## `/folder/trash`
+Removes a folder and its contents from the vault.
+
+Since Actions URI v1.11.0, Obsidian uses **Settings → Files & Links → Deleted Files** to choose whether to move the item to the system trash or vault trash, or delete it permanently.
 
 ### Parameters
 In addition to the base parameters (see section ["Parameters required in/ accepted by all calls"](../parameters.md)):
@@ -155,28 +157,5 @@ On failure:
 &nbsp;
 
 
-## `/folder/trash`
-Alias for [`/folder/delete`](#folderdelete). Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
-
-### Parameters
-In addition to the base parameters (see section ["Parameters required in/ accepted by all calls"](../parameters.md)):
-
-| Parameter | Value type | Optional? | Description                                      |
-| --------- | ---------- | :-------: | ------------------------------------------------ |
-| `folder`  | string     |           | The folder path, relative from the vault's root. |
-
-### Return values
-These parameters will be added to the callbacks used for [getting data back from Actions URI](../callbacks.md).
-
-On success:
-
-| Parameter        | Description              |
-| ---------------- | ------------------------ |
-| `result-message` | A short success message. |
-
-On failure:
-
-| Parameter      | Description                         |
-| -------------- | ----------------------------------- |
-| `errorCode`    | A HTTP status code.                 |
-| `errorMessage` | A short summary of what went wrong. |
+## `/folder/delete`
+Alias for [`/folder/trash`](#foldertrash) since Actions URI v1.11.0. It accepts the same parameters and returns the same results. Earlier versions deleted a folder and its contents permanently.

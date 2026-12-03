@@ -278,7 +278,7 @@ In addition to the base parameters (see section ["Parameters required in/ accept
 | +— `content`       | string                                                                                                                                                        | optional  | The initial body of the note. **Prerequisite:** no `apply` parameter or `apply=content`.                                       
 | +— `template-file` | string                                                                                                                                                        | optional  | The path of the template file to apply. **Prerequisite:** `apply=templater` or `apply=templates`.                              
 | `periodic-note`    | `daily` \| `weekly` \| `monthly` \| `quarterly` \| `yearly` \| `recent-daily` \| `recent-weekly` \| `recent-monthly` \| `recent-quarterly` \| `recent-yearly` | see above |                                                                                                                                
-| `if-exists`        | `skip` \| `overwrite`                                                                                                                                         | optional  | What to do if the specified note exists. Set to `overwrite` to replace the note or `skip` to keep it. When replacing a periodic note, Obsidian uses its **Deleted Files** setting to remove the existing note.
+| `if-exists`        | `skip` \| `overwrite`                                                                                                                                         | optional  | What to do if the specified note exists. Set to `overwrite` to replace the note or `skip` to keep it. Since Actions URI v1.11.0, Obsidian uses its **Deleted Files** setting to remove the existing periodic note during replacement.
 | `silent`           | boolean                                                                                                                                                       | optional  | *"After creating the note, do **not** open it in Obsidian."* Defaults to `false`.                                              
 
 ### Return values
@@ -582,9 +582,11 @@ On failure:
 &nbsp;
 
 
-## `/note/delete`
+## `/note/trash`
 <span class="tag tag-version">v0.16+</span>
-Removes a note from the vault. Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
+Removes a note from the vault.
+
+Since Actions URI v1.11.0, Obsidian uses **Settings → Files & Links → Deleted Files** to choose whether to move the item to the system trash or vault trash, or delete it permanently.
 
 A note can be targeted by one of three **mutually exclusive** targeting parameters: `file`, `uid`, or `periodic-note`.
 
@@ -621,37 +623,6 @@ On failure:
 &nbsp;
 
 
-## `/note/trash`
+## `/note/delete`
 <span class="tag tag-version">v0.16+</span>
-Alias for [`/note/delete`](#notedelete). Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
-
-A note can be targeted by one of three **mutually exclusive** targeting parameters: `file`, `uid`, or `periodic-note`.
-
-- `file`: a full file path.
-- <span class="tag tag-version">v1.6+</span> `uid`: a unique identifier in the note's front matter. The key default is `uid`, e.g. "uid: 01ARZ3NDEKTSV4RRFFQ69G5FAV". That key can be changed using the Actions URI settings UI. The URL parameter name will remain the same, i.e. the front matter key might be "id" or "uuid", but the URL parameter will still be `uid`.
-- <span class="tag tag-version">v1.6+</span> `periodic-note`: a current periodic note (daily, weekly, etc.). Requires either the core Daily Notes plugin needs to be active, or the community plugin, Periodic Notes, must have its Daily Note feature enabled. Working with Weekly, Monthly, Quarterly or Yearly Notes requires the community plugin Periodic Notes.
-
-### Parameters
-In addition to the base parameters (see section ["Parameters required in/ accepted by all calls"](../parameters.md)):
-
-| Parameter       | Value type                                                  | Optional? | Description                                                                                   
-| --------------- | ----------------------------------------------------------- | :-------: | ----------------------------------------------------------------------------------------------
-| `file`          | string                                                      | see above | The file path of the note, relative from the vault's root. The extension `.md` can be omitted.
-| `uid`           | string                                                      | see above | Note ID as stored in a front matter key. Default key: "uid", configurable in Settings UI.     
-| `periodic-note` | `daily` \| `weekly` \| `monthly` \| `quarterly` \| `yearly` | see above |                                                                                               
-
-### Return values
-These parameters will be added to the callbacks used for [getting data back from Actions URI](../callbacks.md).
-
-On success:
-
-| Parameter        | Description             
-| ---------------- | ------------------------
-| `result-message` | A short success message.
-
-On failure:
-
-| Parameter      | Description                        
-| -------------- | -----------------------------------
-| `errorCode`    | A HTTP status code.                
-| `errorMessage` | A short summary of what went wrong.
+Alias for [`/note/trash`](#notetrash) since Actions URI v1.11.0. It accepts the same parameters and returns the same results. Earlier versions deleted a note permanently.
