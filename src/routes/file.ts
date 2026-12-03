@@ -86,7 +86,8 @@ async function handleGetActive(
   params: DefaultParams,
 ): Promise<HandlerFilePathSuccess | HandlerFailure> {
   const res = this.app.workspace.getActiveFile();
-  return res
+  // External files extend TFile but are not part of the vault.
+  return res && this.app.vault.getFiles().includes(res)
     ? success({ filepath: res.path })
     : failure(ErrorCode.notFound, "No active file");
 }

@@ -1,29 +1,17 @@
 import * as fs from "fs/promises";
 import * as path from "path";
-import * as os from "os";
+import { clearTestVault, getTestEnvironment } from "./test-environment";
 import chokidar from "chokidar";
 import { CallbackServer } from "./callback-server";
 import { asyncExec, pause } from "./helpers";
 import { id as pluginID } from "../manifest.json";
 
 /**
- * The name of the vault used for testing. The value of the constant is the same
- * as the "blueprint" test vault stored in the `__tests__/` folder, sans the
- * extension, i.e. `plugin-test-vault` (value) instead of
- * `plugin-test-vault.original` (the folder).
- *
- * This constant is used in setting up the actual test vault (see the
- * `setup-vault.ts` script), and for deciding how XCU callbacks are made (see
- * `src/utils/callbacks.ts`).
- */
-const testVaultName = "plugin-test-vault";
-
-/**
  * Sets up a temporary Obsidian vault for testing purposes.
  *
  * This function performs the following steps:
  * 1. Ensures the parent directory for the test vault exists.
- * 2. Removes any existing test vault at the target location.
+ * 2. Clears the test vault while retaining its registered directory.
  * 3. Copies a blueprint vault to the test location.
  * 4. Ensures the plugin is enabled in the vault's `community-plugins.json`.
  * 5. Copies the compiled plugin files into the vault's plugin directory.
@@ -33,9 +21,12 @@ const testVaultName = "plugin-test-vault";
 export default async function globalSetup() {
   console.log("\nSetting up test vault…");
 
-  const blueprintVaultPath = path.join(__dirname, `${testVaultName}.original`);
-  const testVaultDir = path.join(os.homedir(), "tmp");
-  const testVaultPath = path.join(testVaultDir, testVaultName);
+  const {
+    vaultName: testVaultName,
+    vaultPath: testVaultPath,
+    blueprintPath: blueprintVaultPath,
+  } = getTestEnvironment();
+  const testVaultDir = path.dirname(testVaultPath);
   const obsidianDir = path.join(testVaultPath, ".obsidian");
   const pluginDir = path.join(obsidianDir, "plugins", pluginID);
 
@@ -48,16 +39,16 @@ export default async function globalSetup() {
   await ensureTestPluginIsEnabled(pluginDir, obsidianDir);
 
   console.log("- Copying new plugin build into test vault…");
-  copyNewPluginBuildIntoTestVault(pluginDir);
+  await copyNewPluginBuildIntoTestVault(pluginDir);
 
   console.log(`- Opening test vault in Obsidian…`);
-  await openTestVaultInObsidian();
-
-  console.log(`- Starting the global callback server…`);
-  const httpServer = await startHTTPServer();
+  await openTestVaultInObsidian(testVaultName);
 
   console.log("- Finding NDJSON console log file and setting up watcher…");
   const consoleLogFile = await locateLogstravaganzaLogFile(testVaultPath);
+
+  console.log(`- Starting the global callback server…`);
+  const httpServer = await startHTTPServer();
 
   console.log(`- Watching ${consoleLogFile} for new log entries…`);
   const { logPath, logWatcher } = await startLogFileWatcher(
@@ -140,8 +131,8 @@ async function startHTTPServer() {
 /**
  * Open the vault in Obsidian and give it a moment to load.
  */
-async function openTestVaultInObsidian() {
-  await asyncExec(`open "obsidian://open?vault=${testVaultName}"`);
+async function openTestVaultInObsidian(testVaultName: string) {
+  await asyncExec(`open "obsidian://open?vault=${encodeURIComponent(testVaultName)}"`);
   await pause(2000);
 }
 
@@ -149,15 +140,10 @@ async function openTestVaultInObsidian() {
  * Copy the compiled plugin files from the project root to the vault's plugin
  * directory.
  */
-function copyNewPluginBuildIntoTestVault(pluginDir: string) {
-  ["main.js", "manifest.json"]
-    .forEach(async (file) => {
-      try {
-        await fs.copyFile(file, path.join(pluginDir, file));
-      } catch (e) {
-        throw new Error(`Failed to copy ${file}: ${e}`);
-      }
-    });
+async function copyNewPluginBuildIntoTestVault(pluginDir: string) {
+  await Promise.all(["main.js", "manifest.json"].map(async (file) => {
+    await fs.copyFile(file, path.join(pluginDir, file));
+  }));
 }
 
 async function ensureTestPluginIsEnabled(
@@ -189,12 +175,7 @@ async function createTestVault(
 ) {
   await fs.mkdir(testVaultDir, { recursive: true });
 
-  // Remove existing test vault if it exists
-  try {
-    await fs.rm(testVaultPath, { recursive: true, force: true });
-  } catch (e) {
-    // Ignore if it doesn't exist
-  }
+  await clearTestVault(testVaultPath);
 
   // Copy the blueprint vault
   await fs.cp(blueprintVaultPath, testVaultPath, { recursive: true });

@@ -54,7 +54,7 @@ export async function pause(milliseconds: number): Promise<void> {
  * This function constructs an Obsidian URI with the specified route path and payload parameters.
  * It automatically includes the 'x-success' and 'x-error' parameters,
  * setting 'x-success' to the '/success' endpoint and 'x-error' to the '/failure' endpoint
- * of the local test callback server (http://localhost:3000).
+ * of the local test callback server (on the workspace callback port).
  *
  * After sending the URI to Obsidian, the function waits for a response from the callback server.
  * The response is returned as a `Result` object, containing either the success value (`ok: true`)
@@ -167,6 +167,8 @@ function constructObsidianURI(
   } else {
     url.searchParams.set("x-error", `${cbServer.baseURL}/failure/${uuid}`);
   }
+
+  url.searchParams.set("vault", global.testVault.name);
 
   // Add payload parameters
   for (const key in payload) {

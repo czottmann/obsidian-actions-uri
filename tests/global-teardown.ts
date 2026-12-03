@@ -1,14 +1,14 @@
-import * as fs from "fs/promises";
+import { clearTestVault } from "./test-environment";
 import { asyncExec, pause } from "./helpers";
 
 /**
- * Tears down (removes) the specified test vault directory.
+ * Clears the test vault but retains the directory for Obsidian registration.
  */
 export default async function globalTeardown() {
   console.log("\nTearing down test vault…");
 
   await asyncExec(
-    `open "obsidian://actions-uri/vault/close?vault=${global.testVault.name}"`,
+    `open "obsidian://actions-uri/vault/close?vault=${encodeURIComponent(global.testVault.name)}"`,
   );
   console.log("- Signalled Obsidian to close the vault…");
   // Wait for a moment to ensure the vault is closed, including all open files
@@ -21,9 +21,8 @@ export default async function globalTeardown() {
   }
 
   if (global.testVault.path) {
-    // We don't remove the parent directory anymore, only the vault itself
-    await fs.rm(global.testVault.path, { recursive: true, force: true });
-    console.log(`- Removed temp vault at ${global.testVault.path}`);
+    await clearTestVault(global.testVault.path);
+    console.log(`- Cleared test vault at ${global.testVault.path}`);
   } else {
     console.warn("- No vault path found in `global.testVault.path`!");
   }

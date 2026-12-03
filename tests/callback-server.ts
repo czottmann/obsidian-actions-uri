@@ -2,7 +2,7 @@ import * as http from "http";
 import { URL } from "url";
 import { CallbackData } from "./types";
 
-const TEST_PORT = 3000;
+import { getTestEnvironment } from "./test-environment";
 
 export class CallbackServer {
   private server: http.Server;
@@ -10,7 +10,8 @@ export class CallbackServer {
   private resolve: ((data: CallbackData) => void) | null = null;
   private reject: ((error: Error) => void) | null = null;
 
-  public baseURL: string = `http://localhost:${TEST_PORT}`;
+  private port = getTestEnvironment().port;
+  public baseURL: string = `http://127.0.0.1:${this.port}`;
 
   constructor() {
     this.server = http.createServer(async (req, res) => {
@@ -42,8 +43,8 @@ export class CallbackServer {
 
   start(): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.server.listen(TEST_PORT, () => {
-        console.log(`- Callback server listening on port ${TEST_PORT}`);
+      this.server.listen(this.port, "127.0.0.1", () => {
+        console.log(`- Callback server listening on port ${this.port}`);
         resolve();
       });
       this.server.on("error", reject);
