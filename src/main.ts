@@ -32,6 +32,7 @@ export default class ActionsURI extends Plugin {
 
   defaultSettings: PluginSettings = {
     frontmatterKey: "uid",
+    debugMode: false,
   };
 
   async onload() {

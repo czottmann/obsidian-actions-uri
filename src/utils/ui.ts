@@ -22,7 +22,8 @@ export function showBrandedNotice(msg: string) {
  * @param data - Anything that can be logged, really
  */
 export function logToConsole(...data: unknown[]) {
-  // eslint-disable-next-line obsidianmd/rule-custom-message -- intentional branded debug logger, gated behind debug-mode by callers
+  if (!self().settings.debugMode) return;
+  // eslint-disable-next-line obsidianmd/rule-custom-message -- branded logger gated by the Debug mode setting
   console.log("[Actions URI]", ...data);
 }
 
@@ -33,6 +34,7 @@ export function logToConsole(...data: unknown[]) {
  * @param data - Anything that can be logged, really
  */
 export function logErrorToConsole(...data: unknown[]) {
+  if (!self().settings.debugMode) return;
   console.error("[Actions URI]", ...data);
 }
 
