@@ -1,7 +1,6 @@
 import { ObsidianProtocolData, requestUrl, TAbstractFile } from "obsidian";
 import { excludeKeys } from "filter-obj";
 import { XCALLBACK_RESULT_PREFIX } from "src/constants";
-import { PLUGIN_INFO } from "src/plugin-info";
 import { AnyParams } from "src/routes";
 import {
   AnyHandlerResult,
@@ -39,7 +38,8 @@ export function sendUrlCallback(
   }
 
   if (params["x-source"] && /actions for obsidian/i.test(params["x-source"])) {
-    url.searchParams.set("pv", PLUGIN_INFO.pluginVersion);
+    // Older AFO clients compare version strings lexicographically and reject 1.10.x.
+    url.searchParams.set("pv", "1.9.0");
   }
 
   const returnParams: Record<string, unknown> = params["debug-mode"]
