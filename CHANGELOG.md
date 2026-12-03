@@ -1,5 +1,12 @@
 # Release history
 
+## 1.10.1, 2026-12-03
+
+### No longer broken
+
+- Hotfix for Actions for Obsidian onboarding.
+
+
 ## 1.10.0, 2026-12-03
 
 Actions URI now requires Obsidian 1.13.0 or later. If you use an older version of Obsidian, update it before installing Actions URI 1.10.0. ([#133](https://github.com/czottmann/obsidian-actions-uri/issues/133))
