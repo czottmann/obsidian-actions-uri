@@ -1,5 +1,18 @@
 # Release history
 
+## 1.11.0, 2026-12-03
+
+### Changes
+
+- The `/note/trash`, `/file/trash`, and `/folder/trash` routes now follow Obsidian's **Settings → Files & Links → Deleted Files** setting. Obsidian can use the system trash, use the vault trash, or delete the item permanently. The corresponding `/delete` routes are aliases and follow the same setting. This setting also applies when replacing an existing periodic note.
+- The [`/info`](https://zottmann.dev/obsidian-actions-uri/routes/info/#info) response now reports the OS name in `result-os`, for example `macOS` or `Windows`. Earlier versions returned details from the user-agent string.
+- Debug messages now use the **Verbose** level in the developer console.
+
+### Development
+
+- Resolved Dataview's type declarations, removed two dependencies, and addressed source checks from the Obsidian Community directory.
+
+
 ## 1.10.1, 2026-12-03
 
 ### No longer broken
