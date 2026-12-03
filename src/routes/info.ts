@@ -29,10 +29,8 @@ export const routePath: RoutePath = {
 async function handleInfo(
   params: DefaultParams,
 ): Promise<HandlerInfoSuccess> {
-  // eslint-disable-next-line obsidianmd/platform -- not OS detection (that uses Platform below); this extracts a descriptive UA string for the `os` response field
-  const uaMatch = navigator.userAgent.match(/\((.+?)\)/);
-  const os: string = uaMatch ? uaMatch[1] : "unknown";
-  const { isAndroidApp, isDesktopApp, isIosApp, isMacOS } = Platform;
+  const { isAndroidApp, isDesktopApp, isIosApp, isLinux, isMacOS, isWin } =
+    Platform;
 
   let platform = "";
   if (isDesktopApp && isMacOS) {
@@ -43,6 +41,11 @@ async function handleInfo(
     platform = "iOS";
   } else if (isAndroidApp) {
     platform = "Android";
+  }
+
+  let os = platform || "unknown";
+  if (platform === "Windows/Linux") {
+    os = isWin ? "Windows" : isLinux ? "Linux" : "unknown";
   }
 
   return success({
