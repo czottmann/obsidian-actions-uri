@@ -32,6 +32,14 @@ export class SettingsTab extends PluginSettingTab {
         },
       },
       {
+        name: "Debug mode",
+        desc: "Log plugin activity and errors to the developer console.",
+        control: {
+          type: "toggle",
+          key: "debugMode",
+        },
+      },
+      {
         name: "Actions for Obsidian",
         searchable: false,
         render: (setting) => {

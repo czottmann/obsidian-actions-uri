@@ -5,6 +5,7 @@ export * from "src/types/results";
 
 export type PluginSettings = {
   frontmatterKey: string;
+  debugMode: boolean;
 };
 
 /**
