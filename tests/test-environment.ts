@@ -19,6 +19,9 @@ export function getTestEnvironment(env: NodeJS.ProcessEnv = process.env) {
 /** Keep the registered vault directory present, including between test runs. */
 export async function clearTestVault(vaultPath: string): Promise<void> {
   await fs.mkdir(vaultPath, { recursive: true });
+  if ((await fs.lstat(vaultPath)).isSymbolicLink()) {
+    throw new Error("Test vault root must not be a symbolic link.");
+  }
   const entries = await fs.readdir(vaultPath);
   await Promise.all(entries.map(entry =>
     fs.rm(path.join(vaultPath, entry), { recursive: true, force: true })
