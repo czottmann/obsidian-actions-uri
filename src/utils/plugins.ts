@@ -22,7 +22,7 @@ function enabledCommunityPlugins(): string[] {
  * @returns {boolean} - True if the plugin is enabled, false otherwise.
  */
 export function isCommunityPluginEnabled(pluginID: string): boolean {
-  return enabledCommunityPlugins().contains(pluginID);
+  return enabledCommunityPlugins().includes(pluginID);
 }
 
 /**

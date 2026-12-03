@@ -8,6 +8,12 @@ The test suite assumes that Obsidian is installed and configured to know about a
 
 A blueprint of this test vault is stored in this repository at `tests/plugin-test-vault.original`.
 
+## Unit tests
+
+Run `pnpm test:unit` to check API compatibility without starting Obsidian.
+These tests cover active-file responses, UID setting persistence, community-plugin checks, and rename errors.
+`pnpm test` runs the build, unit tests, and integration tests.
+
 ## Running Tests
 
 [Jest](https://jestjs.io) is used as the test runner. The test suite utilizes global setup and teardown scripts to manage the test environment.

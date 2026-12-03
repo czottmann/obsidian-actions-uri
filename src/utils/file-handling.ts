@@ -672,7 +672,7 @@ export async function renameFilepath(
     const msg = (<Error> error).message;
     return failure(
       ErrorCode.notFound,
-      msg.contains("no such file or directory")
+      msg.includes("no such file or directory")
         ? "No such file or folder"
         : msg,
     );

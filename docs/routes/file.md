@@ -59,7 +59,7 @@ On failure:
 
 
 ## `/file/get-active`
-Returns the currently active/focussed file. If there is no open file, an error 404 is returned.
+Returns the active file in the vault. If no file is active, or the active file is outside the vault, an error 404 is returned.
 
 ### Parameters
 Only supports the base parameters (see section ["Parameters required in/ accepted by all calls"](../parameters.md)).
