@@ -4,7 +4,11 @@ This document explains the setup and structure of the test environment for the O
 
 ## Prerequisites / Assumptions for Testing
 
-The test suite assumes that Obsidian is installed and configured to know about a test vault named "plugin-test-vault" located at `~/tmp/plugin-test-vault`. This vault should be configured as needed for testing various plugin features.
+The test suite requires Obsidian and a registered test vault at `.context/plugin-test-vault`.
+
+The setup creates this folder from the blueprint. Before the first integration run, open the folder as a vault in Obsidian, enable the bundled community plugins, and close the vault. Each run replaces and later removes this disposable folder. Do not store other files in it.
+
+The callback server binds to `127.0.0.1` on `GEORDI_PORT`. Geordi supplies this port. Outside Geordi, set `GEORDI_PORT` to an available port before running the tests.
 
 A blueprint of this test vault is stored in this repository at `tests/plugin-test-vault.original`.
 
@@ -22,13 +26,13 @@ A test run performs the following steps:
 
 ### 1. Global Setup (`tests/global-setup.ts`)
 
-- Ensures the `~/tmp` directory exists.
-- Removes any existing test vault at `~/tmp/plugin-test-vault`.
-- Copies the blueprint vault from `tests/plugin-test-vault.original` to `~/tmp/plugin-test-vault`.
+- Ensures the workspace `.context` directory exists.
+- Removes any existing test vault at `.context/plugin-test-vault`.
+- Copies the blueprint vault from `tests/plugin-test-vault.original` to `.context/plugin-test-vault`.
 - Ensures the Actions URI plugin is enabled in the copied vault's `community-plugins.json`.
 - Copies the compiled plugin files (`main.js`, `manifest.json`) into the test vault's plugin directory.
 - Opens the copied vault in Obsidian using a `obsidian://open` URI.
-- Starts a local HTTP callback server on port 3000 (`tests/callback-server.ts`).
+- Starts a local HTTP callback server on `GEORDI_PORT` (`tests/callback-server.ts`).
 
 ### 2. Test Execution (`*.test.ts` files)
 
@@ -39,7 +43,7 @@ A test run performs the following steps:
 ### 3. Global Teardown (`tests/global-teardown.ts`)
 
 - Signals Obsidian to close the test vault using a `obsidian://actions-uri/vault/close` URI.
-- Removes the temporary test vault directory at `~/tmp/plugin-test-vault`.
+- Removes the temporary test vault directory at `.context/plugin-test-vault`.
 - Stops the local HTTP callback server.
 
 **Important:** The original vault at `tests/plugin-test-vault.original` is **not** modified by the tests.
@@ -49,7 +53,7 @@ A test run performs the following steps:
 The test suite simulates user interaction by sending Obsidian Actions URIs. The process involves the following steps:
 
 1. **Initiating the Call:** A test case calls the `callObsidian()` helper function (`tests/helpers.ts`), providing the desired route path and any necessary payload parameters.
-2. **URI Construction:** The `callObsidian()` function constructs a full `obsidian://actions-uri/…` URI. This URI includes the test vault name and sets the `x-success` and `x-error` callback parameters to point to the `/success` and `/failure` endpoints of the local callback server running on port 3000.
+2. **URI Construction:** The `callObsidian()` function constructs a full `obsidian://actions-uri/…` URI. This URI includes the test vault name and sets the `x-success` and `x-error` callback parameters to point to the `/success` and `/failure` endpoints of the local callback server running on `GEORDI_PORT`.
 3. **Sending the URI:** The constructed URI is opened using the `sendUri()` helper function, which uses OS-specific commands (`open`, `start`, `xdg-open`) to trigger Obsidian to handle the URI.
 4. **Obsidian Processing:** Obsidian receives the URI and the Actions URI plugin processes the requested route.
 5. **Sending Callback:** Based on the outcome of processing the route, the Actions URI plugin sends an HTTP GET request to either the `x-success` or `x-error` URL specified in the original URI. Depending on the environment, that request is sent either using `window.open()` (live) or `fetch()` (testing). (See `sendCallbackResult()` in `src/utils/callbacks.ts`.)

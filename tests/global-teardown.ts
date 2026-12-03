@@ -8,7 +8,7 @@ export default async function globalTeardown() {
   console.log("\nTearing down test vault…");
 
   await asyncExec(
-    `open "obsidian://actions-uri/vault/close?vault=${global.testVault.name}"`,
+    `open "obsidian://actions-uri/vault/close?vault=${encodeURIComponent(global.testVault.name)}"`,
   );
   console.log("- Signalled Obsidian to close the vault…");
   // Wait for a moment to ensure the vault is closed, including all open files
