@@ -611,40 +611,20 @@ export async function applyCorePluginTemplate(
 }
 
 /**
- * Moves a particular file/folder to the trash or deletes it right away.
- *
- * @param filepath - A full filename
- * @param deleteImmediately - Whether the file should be deleted immediately
- * (`true`) or moved to the preferred trash location (`false`, default)
- *
- * @returns A result object containing either an error or a success message.
+ * Removes a file or folder according to Obsidian's Deleted Files setting.
  */
-export async function trashFilepath(
+export async function removeFilepath(
   filepath: string,
-  deleteImmediately: boolean = false,
 ): Promise<StringResultObject> {
-  const vault = self().app.vault;
+  const { vault, fileManager } = self().app;
   const fileOrFolder = vault.getAbstractFileByPath(filepath);
 
   if (!fileOrFolder) {
     return failure(ErrorCode.notFound, STRINGS.not_found);
   }
 
-  if (deleteImmediately) {
-    // eslint-disable-next-line obsidianmd/prefer-file-manager-trash-file -- caller explicitly requested permanent deletion, which trashFile() can't do
-    await vault.delete(fileOrFolder, true);
-  } else {
-    // The /trash endpoints are documented to ALWAYS move to trash (vault-local
-    // or system). fileManager.trashFile() would permanently delete when the
-    // user's "Deleted Files" setting is "Permanently delete" — violating that
-    // contract — so we drive vault.trash() directly instead.
-    const isSystemTrashPreferred =
-      (<RealLifeVault> vault).config?.trashOption === "system";
-    // eslint-disable-next-line obsidianmd/prefer-file-manager-trash-file -- see above: must guarantee a recoverable trash, never a permanent delete
-    await vault.trash(fileOrFolder, isSystemTrashPreferred);
-  }
-
-  return success(STRINGS.trash_done);
+  await fileManager.trashFile(fileOrFolder);
+  return success(STRINGS.delete_done);
 }
 
 /**

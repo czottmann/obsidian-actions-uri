@@ -126,7 +126,7 @@ On failure:
 
 
 ## `/folder/delete`
-Immediately deletes a folder and all its contents.
+Removes a folder and its contents from the vault. Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
 
 ### Parameters
 In addition to the base parameters (see section ["Parameters required in/ accepted by all calls"](../parameters.md)):
@@ -156,7 +156,7 @@ On failure:
 
 
 ## `/folder/trash`
-Moves a folder to the trash (either vault-local trash or system trash, depending on the configuration made in _Settings_ → _Files & Links_ → _Deleted Files_).
+Alias for [`/folder/delete`](#folderdelete). Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
 
 ### Parameters
 In addition to the base parameters (see section ["Parameters required in/ accepted by all calls"](../parameters.md)):

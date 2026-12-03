@@ -278,7 +278,7 @@ In addition to the base parameters (see section ["Parameters required in/ accept
 | +— `content`       | string                                                                                                                                                        | optional  | The initial body of the note. **Prerequisite:** no `apply` parameter or `apply=content`.                                       
 | +— `template-file` | string                                                                                                                                                        | optional  | The path of the template file to apply. **Prerequisite:** `apply=templater` or `apply=templates`.                              
 | `periodic-note`    | `daily` \| `weekly` \| `monthly` \| `quarterly` \| `yearly` \| `recent-daily` \| `recent-weekly` \| `recent-monthly` \| `recent-quarterly` \| `recent-yearly` | see above |                                                                                                                                
-| `if-exists`        | `skip` \| `overwrite`                                                                                                                                         | optional  | What to do if the specified note exists. Set to `overwrite` for replacing the note or `skip` for using the existing note as-is.
+| `if-exists`        | `skip` \| `overwrite`                                                                                                                                         | optional  | What to do if the specified note exists. Set to `overwrite` to replace the note or `skip` to keep it. When replacing a periodic note, Obsidian uses its **Deleted Files** setting to remove the existing note.
 | `silent`           | boolean                                                                                                                                                       | optional  | *"After creating the note, do **not** open it in Obsidian."* Defaults to `false`.                                              
 
 ### Return values
@@ -584,7 +584,7 @@ On failure:
 
 ## `/note/delete`
 <span class="tag tag-version">v0.16+</span>
-Immediately deletes a specific note.
+Removes a note from the vault. Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
 
 A note can be targeted by one of three **mutually exclusive** targeting parameters: `file`, `uid`, or `periodic-note`.
 
@@ -623,7 +623,7 @@ On failure:
 
 ## `/note/trash`
 <span class="tag tag-version">v0.16+</span>
-Moves a specific note to the trash (either vault-local trash or system trash, depending on the configuration made in _Settings_ → _Files & Links_ → _Deleted Files_).
+Alias for [`/note/delete`](#notedelete). Obsidian uses **Settings → Files & Links → Deleted Files** to choose system trash, vault trash, or permanent deletion.
 
 A note can be targeted by one of three **mutually exclusive** targeting parameters: `file`, `uid`, or `periodic-note`.
 

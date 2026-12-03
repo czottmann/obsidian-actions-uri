@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AnyParams } from "src/routes";
 import { SettingsTab } from "src/settings";
 import { routePath } from "src/routes/file";
 import { renameFilepath } from "src/utils/file-handling";
@@ -36,6 +37,24 @@ describe("file/get-active", () => {
   test("returns the existing error without an active file", async () => {
     expect(await getActive(null, null)).toEqual({ isSuccess: false, errorCode: 404, errorMessage: "No active file" });
   });
+});
+
+test.each(["/trash", "/delete"])("file%s delegates removal to Obsidian", async (path) => {
+  const file = { path: "attachments/example.png" };
+  const trashFile = jest.fn().mockResolvedValue(undefined);
+  self({
+    app: {
+      vault: { getAbstractFileByPath: () => file },
+      fileManager: { trashFile },
+    },
+  } as Parameters<typeof self>[0]);
+  const route = routePath["/file"].find((route) => route.path === path)!;
+
+  await expect(route.handler({ file } as AnyParams)).resolves.toMatchObject({
+    isSuccess: true,
+    result: { message: "Successfully removed from the vault" },
+  });
+  expect(trashFile).toHaveBeenCalledWith(file);
 });
 
 describe("declarative UID settings", () => {

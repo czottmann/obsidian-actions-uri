@@ -18,7 +18,7 @@ import {
   getNote,
   getNoteDetails,
   sanitizeFilePath,
-  trashFilepath,
+  removeFilepath,
 } from "src/utils/file-handling";
 import {
   createPeriodicNote,
@@ -144,8 +144,8 @@ export async function _handleCreatePeriodicNote(
 
       // Overwrite the existing note.
       case IfExistsParameterValue.Overwrite:
-        // Delete existing note, but keep going afterwards.
-        await trashFilepath(inputPath);
+        // Remove the existing note using Obsidian's deletion setting.
+        await removeFilepath(inputPath);
         break;
 
       default:

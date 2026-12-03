@@ -41,7 +41,7 @@ import {
   sanitizeFilePath,
   searchAndReplaceInNote,
   touchNote,
-  trashFilepath,
+  removeFilepath,
 } from "src/utils/file-handling";
 import {
   resolveNoteTargeting,
@@ -223,7 +223,7 @@ export const routePath: RoutePath = {
     { path: "/prepend", schema: prependParams, handler: handlePrepend },
     { path: "/touch", schema: touchParams, handler: handleTouch },
     { path: "/delete", schema: deleteParams, handler: handleDelete },
-    { path: "/trash", schema: deleteParams, handler: handleTrash },
+    { path: "/trash", schema: deleteParams, handler: handleDelete },
     { path: "/rename", schema: renameParams, handler: handleRename },
     {
       path: "/search-string-and-replace",
@@ -607,16 +607,7 @@ async function handleDelete(
 ): Promise<HandlerTextSuccess | HandlerFailure> {
   const { _resolved: { inputPath } } = params;
 
-  const res = await trashFilepath(inputPath, true);
-  return res.isSuccess ? success({ message: res.result }, inputPath) : res;
-}
-
-async function handleTrash(
-  params: DeleteParams,
-): Promise<HandlerTextSuccess | HandlerFailure> {
-  const { _resolved: { inputPath } } = params;
-
-  const res = await trashFilepath(inputPath);
+  const res = await removeFilepath(inputPath);
   return res.isSuccess ? success({ message: res.result }, inputPath) : res;
 }
 

@@ -12,7 +12,7 @@ import {
 import {
   getFile,
   renameFilepath,
-  trashFilepath,
+  removeFilepath,
 } from "src/utils/file-handling";
 import { helloRoute } from "src/utils/routing";
 import { ErrorCode, failure, success } from "src/utils/results-handling";
@@ -65,7 +65,7 @@ export const routePath: RoutePath = {
     { path: "/get-active", schema: defaultParams, handler: handleGetActive },
     { path: "/open", schema: openParams, handler: handleOpen },
     { path: "/delete", schema: deleteParams, handler: handleDelete },
-    { path: "/trash", schema: deleteParams, handler: handleTrash },
+    { path: "/trash", schema: deleteParams, handler: handleDelete },
     { path: "/rename", schema: renameParams, handler: handleRename },
   ],
 };
@@ -106,15 +106,7 @@ async function handleDelete(
   params: DeleteParams,
 ): Promise<HandlerTextSuccess | HandlerFailure> {
   const { file } = params;
-  const res = await trashFilepath(file.path, true);
-  return res.isSuccess ? success({ message: res.result }, file.path) : res;
-}
-
-async function handleTrash(
-  params: DeleteParams,
-): Promise<HandlerTextSuccess | HandlerFailure> {
-  const { file } = params;
-  const res = await trashFilepath(file.path);
+  const res = await removeFilepath(file.path);
   return res.isSuccess ? success({ message: res.result }, file.path) : res;
 }
 

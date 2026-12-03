@@ -12,7 +12,7 @@ import {
   createFolderIfNecessary,
   getFileMap,
   renameFilepath,
-  trashFilepath,
+  removeFilepath,
 } from "src/utils/file-handling";
 import { helloRoute } from "src/utils/routing";
 import { zodExistingFolderPath, zodSanitizedFolderPath } from "src/utils/zod";
@@ -59,7 +59,7 @@ export const routePath: RoutePath = {
     { path: "/create", schema: createParams, handler: handleCreate },
     { path: "/rename", schema: renameParams, handler: handleRename },
     { path: "/delete", schema: deleteParams, handler: handleDelete },
-    { path: "/trash", schema: deleteParams, handler: handleTrash },
+    { path: "/trash", schema: deleteParams, handler: handleDelete },
   ],
 };
 
@@ -95,14 +95,6 @@ async function handleDelete(
   params: DeleteParams,
 ): Promise<HandlerTextSuccess | HandlerFailure> {
   const { folder } = params;
-  const res = await trashFilepath(folder.path, true);
-  return res.isSuccess ? success({ message: res.result }, folder.path) : res;
-}
-
-async function handleTrash(
-  params: DeleteParams,
-): Promise<HandlerTextSuccess | HandlerFailure> {
-  const { folder } = params;
-  const res = await trashFilepath(folder.path);
+  const res = await removeFilepath(folder.path);
   return res.isSuccess ? success({ message: res.result }, folder.path) : res;
 }
